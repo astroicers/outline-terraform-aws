@@ -1,5 +1,4 @@
 ---
-
 - name: Install dependencies
   yum:
     name:
@@ -9,7 +8,7 @@
 
 - name: Download and extract Redis source code
   get_url:
-    url: "http://download.redis.io/releases/redis-6.0.11.tar.gz"  # Update the URL based on the version you need
+    url: "http://download.redis.io/releases/redis-6.0.11.tar.gz"
     dest: /tmp/redis.tar.gz
 
 - name: Extract Redis source code
@@ -21,16 +20,73 @@
 - name: Compile Redis
   command: make
   args:
-    chdir: /tmp/redis-6.0.11  # Update the directory name based on the Redis version you downloaded
+    chdir: /tmp/redis-6.0.11
   become: true
 
 - name: Install Redis
   command: make install
   args:
-    chdir: /tmp/redis-6.0.11  # Update the directory name based on the Redis version you downloaded
+    chdir: /tmp/redis-6.0.11
+  become: true
+
+- name: Create Redis config directory
+  file:
+    path: /etc/redis
+    state: directory
+  become: true
+
+- name: Create Redis data directory
+  file:
+    path: /var/lib/redis
+    state: directory
+    owner: nobody
+    group: nobody
+  become: true
+
+- name: Create Redis configuration file
+  copy:
+    dest: /etc/redis/redis.conf
+    content: |
+      bind 127.0.0.1
+      port 6379
+      daemonize no
+      supervised systemd
+      dir /var/lib/redis
+      loglevel notice
+      logfile /var/log/redis.log
+      maxmemory 128mb
+      maxmemory-policy allkeys-lru
+  become: true
+
+- name: Create Redis systemd service
+  copy:
+    dest: /etc/systemd/system/redis.service
+    content: |
+      [Unit]
+      Description=Redis In-Memory Data Store
+      After=network.target
+
+      [Service]
+      Type=notify
+      ExecStart=/usr/local/bin/redis-server /etc/redis/redis.conf
+      ExecStop=/usr/local/bin/redis-cli shutdown
+      Restart=always
+      User=nobody
+      Group=nobody
+
+      [Install]
+      WantedBy=multi-user.target
+  become: true
+
+- name: Enable and start Redis service
+  systemd:
+    name: redis
+    state: started
+    enabled: yes
+    daemon_reload: yes
   become: true
 
 - name: Clean up temporary files
   file:
-    path: /tmp/redis-6.0.11  # Update the directory name based on the Redis version you downloaded
+    path: /tmp/redis-6.0.11
     state: absent

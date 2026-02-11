@@ -1,0 +1,63 @@
+---
+- name: Install PostgreSQL
+  shell: "amazon-linux-extras install postgresql14 -y"
+  become: true
+
+- name: Install PostgreSQL server
+  yum:
+    name:
+      - postgresql-server
+      - postgresql-contrib
+    state: present
+
+- name: Check if PostgreSQL is initialized
+  stat:
+    path: /var/lib/pgsql/data/PG_VERSION
+  register: pg_data
+
+- name: Initialize PostgreSQL database
+  command: postgresql-setup --initdb
+  become: true
+  when: not pg_data.stat.exists
+
+- name: Configure PostgreSQL to listen on localhost only
+  lineinfile:
+    path: /var/lib/pgsql/data/postgresql.conf
+    regexp: "^#?listen_addresses"
+    line: "listen_addresses = '127.0.0.1'"
+  become: true
+
+- name: Configure PostgreSQL authentication for local connections
+  lineinfile:
+    path: /var/lib/pgsql/data/pg_hba.conf
+    regexp: "^host\\s+all\\s+all\\s+127.0.0.1/32"
+    line: "host    all             all             127.0.0.1/32            md5"
+  become: true
+
+- name: Enable and start PostgreSQL
+  systemd:
+    name: postgresql
+    state: started
+    enabled: yes
+
+- name: Create database user
+  become: true
+  become_user: postgres
+  postgresql_user:
+    name: "{{ db_username }}"
+    password: "{{ db_password }}"
+    role_attr_flags: CREATEDB
+
+- name: Create outline database
+  become: true
+  become_user: postgres
+  postgresql_db:
+    name: "{{ db_name }}"
+    owner: "{{ db_username }}"
+    encoding: UTF-8
+
+- name: Restart PostgreSQL to apply config changes
+  systemd:
+    name: postgresql
+    state: restarted
+  become: true

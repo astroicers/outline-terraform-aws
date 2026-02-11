@@ -22,26 +22,6 @@ resource "aws_subnet" "outline-subnet" {
   }
 }
 
-resource "aws_subnet" "outline-subnet-private" {
-  vpc_id            = aws_vpc.outline-vpc.id
-  cidr_block        = "10.0.2.0/24"
-  availability_zone = "${var.aws_region}a"
-
-  tags = {
-    Name = "outline-subnet-private"
-  }
-}
-
-resource "aws_subnet" "outline-subnet-private2" {
-  vpc_id            = aws_vpc.outline-vpc.id
-  cidr_block        = "10.0.3.0/24"
-  availability_zone = "${var.aws_region}b"
-
-  tags = {
-    Name = "outline-subnet-private2"
-  }
-}
-
 resource "aws_route_table_association" "outline-rta" {
   subnet_id      = aws_subnet.outline-subnet.id
   route_table_id = aws_route_table.outline-rt.id
@@ -72,7 +52,7 @@ resource "aws_security_group" "outline-sg" {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.ssh_allowed_cidr]
   }
   ingress {
     from_port   = 80
@@ -86,18 +66,6 @@ resource "aws_security_group" "outline-sg" {
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
-  ingress {
-    from_port   = 5432
-    to_port     = 5432
-    protocol    = "tcp"
-    self        = true
-  }
-  ingress {
-    from_port   = 6379
-    to_port     = 6379
-    protocol    = "tcp"
-    self        = true
-  }
   egress {
     from_port   = 0
     to_port     = 0
@@ -108,4 +76,3 @@ resource "aws_security_group" "outline-sg" {
     Name = "outline-sg"
   }
 }
-

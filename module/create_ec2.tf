@@ -30,13 +30,15 @@ locals {
   outline_env = {
     server_ip = aws_eip.outline-eip.public_ip
 
-    db_ip_address = aws_db_instance.outline-postgres.address
+    # Database runs locally on the EC2 instance
+    db_ip_address = "127.0.0.1"
     db_name       = var.db_name
     db_username   = var.db_username
     db_password   = var.db_password
 
-    redis_host = aws_elasticache_cluster.outline-redis.cache_nodes.0.address
-    redis_port = aws_elasticache_cluster.outline-redis.cache_nodes.0.port
+    # Redis runs locally on the EC2 instance
+    redis_host = "127.0.0.1"
+    redis_port = "6379"
 
     aws_region            = var.aws_region
     aws_access_key_id     = var.aws_access_key_id

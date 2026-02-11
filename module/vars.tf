@@ -33,6 +33,12 @@ variable "private_key_file" {
   description = "SSH private key"
 }
 
+variable "ssh_allowed_cidr" {
+  type        = string
+  description = "CIDR block allowed to SSH into the EC2 instance (e.g. your IP: 1.2.3.4/32)"
+  default     = "0.0.0.0/0"
+}
+
 ### Database Setting
 
 variable "db_password" {
@@ -124,5 +130,5 @@ variable "slack_verification_token" {
 
 variable "sentry_dsn" {
   type = string
-  description = "sentry_dsn"  
+  description = "sentry_dsn"
 }

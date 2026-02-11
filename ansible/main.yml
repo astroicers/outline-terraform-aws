@@ -9,6 +9,7 @@
   roles:
     - { role: common, tags: ["common"] }
     - { role: node, tags: ["node"] }
+    - { role: postgres, tags: ["postgres"] }
     - { role: redis, tags: ["redis"] }
     - { role: outline, tags: ["outline"] }
     - { role: nginx, tags: ["nginx"] }
